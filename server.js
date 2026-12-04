@@ -2252,7 +2252,14 @@ function authPasswordSource() {
   return sources.join('+');
 }
 
-function resolveLoginRole(submittedPassword) {
+function resolveLoginRole(submittedPassword, submittedUsername) {
+  const volunteerPassword = getVolunteerAuthPassword();
+  const volunteerUsername = normalize(process.env.CRM_VOLUNTEER_USERNAME || 'ajuda').toLowerCase();
+  if (submittedUsername) {
+    return submittedUsername === volunteerUsername &&
+      volunteerPassword && safePasswordCompare(submittedPassword, volunteerPassword) ? 'volunteer' : '';
+  }
+
   const adminPassword = getAdminAuthPassword();
   if (adminPassword && safePasswordCompare(submittedPassword, adminPassword)) {
     return 'admin';
@@ -2263,7 +2270,6 @@ function resolveLoginRole(submittedPassword) {
     return 'user';
   }
 
-  const volunteerPassword = getVolunteerAuthPassword();
   if (volunteerPassword && safePasswordCompare(submittedPassword, volunteerPassword)) {
     return 'volunteer';
   }
@@ -2592,13 +2598,14 @@ app.post('/login', (req, res, next) => {
   }
 
   const submitted = normalize(req.body.password);
+  const username = normalize(req.body.username).toLowerCase();
   const returnTo = safeLoginDestination(req.body.returnTo);
-  const role = resolveLoginRole(submitted);
+  const role = resolveLoginRole(submitted, username);
 
   if (!role) {
     return res.status(401).render('login', {
       returnTo,
-      error: 'Senha inválida.'
+      error: 'Usuário ou senha inválidos.'
     });
   }
 

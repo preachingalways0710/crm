@@ -83,8 +83,9 @@ Back this file up regularly.
 - No hPanel, nas variáveis de ambiente do aplicativo Node.js do CRM, adicione
   `CRM_VOLUNTEER_PASSWORD` com uma senha própria para o acesso de voluntário,
   diferente das senhas de administrador e de usuário. A função segue o modelo
-  atual de senhas por função do CRM. Entregue essa senha à pessoa que vai
-  registrar a presença. Se ela já estiver conectada com outra função, deve
+  atual de senhas por função do CRM. O usuário de voluntário é `ajuda` por
+  padrão e pode ser alterado com `CRM_VOLUNTEER_USERNAME`. Entregue o usuário
+  e a senha à pessoa que vai registrar a presença. Se ela já estiver conectada com outra função, deve
   sair antes de entrar com a senha de voluntário.
 - No celular, abra [Presença no culto](https://crm.meuibbv.com/presenca).
   A data segue o horário de Porto Velho. Aos domingos, a tela sugere EBD
