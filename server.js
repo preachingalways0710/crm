@@ -2425,7 +2425,7 @@ app.use((req, res, next) => {
     if (read && req.path === '/') return res.redirect('/presenca');
     if (
       (read && ['/presenca', '/presenca/foto', '/login', '/static/attendance.css', '/static/js/attendance.js'].includes(req.path)) ||
-      (req.method === 'POST' && ['/presenca/marcar', '/presenca/desfazer', '/logout'].includes(req.path))
+      (req.method === 'POST' && ['/presenca/marcar', '/presenca/desfazer', '/presenca/contagem', '/logout'].includes(req.path))
     ) {
       return next();
     }
@@ -2455,7 +2455,7 @@ app.use('/static', (req, res, next) => {
   next();
 }, express.static(path.join(__dirname, 'public')));
 
-app.use(createAttendanceRouter({ photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin }));
+app.use(createAttendanceRouter({ photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin, normalizePersonTags }));
 
 function mapImportRow(row) {
   const joinedAt = toIsoDate(csvField(row, ['joined_at', 'joined at']));
@@ -4737,6 +4737,12 @@ app.get('/metrics', async (req, res, next) => {
       const key = `${serviceDate}|${serviceType}`;
       if (!namedTotals.has(key)) namedTotals.set(key, { serviceDate, serviceType, headcount: 0 });
       namedTotals.get(key).headcount += 1;
+    }
+    for (const [serviceDate, count] of Object.entries(data.ebdExtraCounts)) {
+      const serviceType = 'sun_am';
+      const key = `${serviceDate}|${serviceType}`;
+      if (!namedTotals.has(key)) namedTotals.set(key, { serviceDate, serviceType, headcount: 0 });
+      namedTotals.get(key).headcount += count;
     }
     for (const record of normalizedAttendance) {
       namedTotals.delete(`${record.serviceDate}|${record.serviceType}`);

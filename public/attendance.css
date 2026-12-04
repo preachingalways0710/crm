@@ -8,7 +8,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 button { font: inherit; cursor: pointer; }
-a { color: #174e9a; }
 [hidden] { display: none !important; }
 
 .attendance {
@@ -27,26 +26,28 @@ h2 { font-size: 1.1rem; margin: 0; }
 .date { color: #495976; margin: 0 0 .6rem; }
 .date::first-letter { text-transform: uppercase; }
 
-.gathering {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: .75rem;
-}
-
-.gathering a { padding: .75rem 0; }
-
-.choose a {
-  display: block;
-  margin-top: .75rem;
-  padding: .875rem;
-  border: 1px solid #cfdaea;
-  border-radius: .7rem;
+.headcount {
+  margin: .25rem 0 1rem;
+  padding: .8rem;
+  border: 1px solid #dce4ef;
+  border-radius: .8rem;
   background: white;
-  font-weight: 700;
 }
 
+.headcount-label { display: block; font-weight: 750; }
+.headcount p { margin: .35rem 0 0; }
+.headcount p:empty { margin: 0; }
+.headcount-entry { display: flex; align-items: center; gap: .5rem; margin: .65rem 0; }
+.headcount-entry input {
+  width: 5rem;
+  min-height: 3rem;
+  padding: .4rem;
+  border: 1px solid #899bb3;
+  border-radius: .5rem;
+  font: inherit;
+}
+.headcount-status[data-error] { color: #a2261a; }
+.roster-heading { margin: .5rem 0; }
 .empty { color: #495976; }
 .roster { list-style: none; margin: 0; padding: 0; }
 

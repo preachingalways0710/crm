@@ -88,13 +88,15 @@ Back this file up regularly.
   e a senha à pessoa que vai registrar a presença. Se ela já estiver conectada com outra função, deve
   sair antes de entrar com a senha de voluntário.
 - No celular, abra [Presença no culto](https://crm.meuibbv.com/presenca).
-  A data segue o horário de Porto Velho. Aos domingos, a tela sugere EBD
-  das 6h às 11h59 e o culto da noite das 17h às 22h59. Fora dessas faixas,
-  o voluntário escolhe entre as duas reuniões. A única opção de quarta é o
-  culto da noite.
+  A tela funciona aos domingos, no horário de Porto Velho, e mostra quem tem
+  a tag `EBD` no cadastro. Para incluir alguém, abra **People → perfil → Edit**
+  e adicione a tag `EBD`, ou selecione vários nomes e use **Bulk Update → Add Tag**.
+- Em **Presentes sem marcação por nome**, conte visitantes, crianças ou outras
+  pessoas que não foram marcadas na lista. Salve a quantidade de pessoas desse
+  grupo. O total da EBD soma a contagem às marcações nominais.
 - O administrador pode abrir **Metrics → Presença por pessoa** e selecionar a
   data e o culto. A lista usa os cadastros disponíveis para a data e preserva
   o registro de quem foi marcado mesmo se o cadastro for removido depois.
   Se houver um total lançado ou importado para aquele culto, o gráfico usa
-  esse total. Nos demais cultos com marcações, usa o número de presenças
-  registradas por nome.
+  esse total. Nos demais cultos, usa as marcações por nome mais a contagem
+  de presentes sem marcação, quando disponível.

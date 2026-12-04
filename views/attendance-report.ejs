@@ -22,7 +22,17 @@
   </form>
 
   <% if (validGathering) { %>
-    <p>Lista baseada nos cadastros disponíveis para a data. Lançamentos com apenas o total de pessoas aparecem em Métricas.</p>
+    <% if (type === 'sun_am') { %>
+      <p class="mb-2"><strong>Marcados por nome:</strong> <%= present.length %> ·
+        <strong>Presentes sem marcação por nome:</strong> <%= extraCount ?? 'Sem contagem registrada' %>
+        <% if (extraCount !== null || present.length) { %>
+          · <strong>Total registrado na EBD:</strong> <%= present.length + (extraCount ?? 0) %>
+        <% } %>
+      </p>
+      <p>Para incluir alguém na lista da EBD, adicione a tag <strong>EBD</strong> no cadastro. Os totais lançados manualmente aparecem em Métricas.</p>
+    <% } else { %>
+      <p>Lista baseada nos cadastros disponíveis para a data. Lançamentos com apenas o total de pessoas aparecem em Métricas.</p>
+    <% } %>
     <div class="row g-3">
       <% [{ title: 'Presentes', people: present }, { title: 'Sem registro de presença', people: unmarked }].forEach((group) => { %>
         <section class="col-md-6">

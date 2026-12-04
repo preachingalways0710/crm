@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
   <title>Presença no culto</title>
-  <link rel="stylesheet" href="/static/attendance.css" />
-  <script defer src="/static/js/attendance.js"></script>
+  <link rel="stylesheet" href="/static/attendance.css?v=ebd" />
+  <script defer src="/static/js/attendance.js?v=ebd"></script>
 </head>
 <body>
   <main class="attendance" data-date="<%= date %>" data-type="<%= type %>" data-token="<%= token %>">
@@ -17,17 +17,24 @@
       <h1>Presença no culto</h1>
       <p class="date"><time datetime="<%= date %>"><%= dateLabel %></time></p>
       <% if (type) { %>
-        <div class="gathering">
-          <h2><%= gatherings[type].label %></h2>
-          <% if (choices.length > 1) { %>
-            <a href="/presenca?culto=escolher">Trocar culto</a>
-          <% } %>
-        </div>
+        <h2>Escola Bíblica Dominical (EBD)</h2>
       <% } %>
     </header>
     <% if (type) { %>
       <noscript><p>Ative o JavaScript no navegador para registrar presença.</p></noscript>
-      <ul class="roster" aria-label="Lista de pessoas">
+      <form class="headcount" method="post" action="/presenca/contagem" data-named="<%= namedCount %>" data-extra="<%= extraCount ?? '' %>">
+        <label class="headcount-label" for="other-attendees">Presentes sem marcação por nome</label>
+        <p id="headcount-help">Conte aqui visitantes, crianças e outras pessoas que você não marcou na lista.</p>
+        <div class="headcount-entry">
+          <input id="other-attendees" type="number" inputmode="numeric" min="0" step="1" required
+            aria-describedby="headcount-help" value="<%= extraCount ?? '' %>" />
+          <button class="mark" type="submit">Salvar contagem</button>
+        </div>
+        <p class="headcount-total">Por nome: <strong data-named-count><%= namedCount %></strong> · Total da EBD: <strong data-ebd-total><%= namedCount + (extraCount ?? 0) %></strong></p>
+        <p class="headcount-status" role="status"></p>
+      </form>
+      <h2 class="roster-heading" id="ebd-roster">Lista da EBD</h2>
+      <ul class="roster" aria-labelledby="ebd-roster">
         <% people.forEach((person) => { %>
           <li class="person" data-person="<%= person.id %>">
             <span class="photo" aria-hidden="true">
@@ -45,16 +52,9 @@
           </li>
         <% }) %>
       </ul>
-      <% if (!people.length) { %><p class="empty">Nenhuma pessoa cadastrada.</p><% } %>
-    <% } else if (choices.length) { %>
-      <section class="choose">
-        <h2>Qual culto você está registrando?</h2>
-        <% choices.forEach((choice) => { %>
-          <a href="/presenca?culto=<%= choice %>"><%= gatherings[choice].label %></a>
-        <% }) %>
-      </section>
+      <% if (!people.length) { %><p class="empty">A lista da EBD ainda está vazia.</p><% } %>
     <% } else { %>
-      <p class="empty">Nenhum culto programado para hoje.</p>
+      <p class="empty">A EBD acontece aos domingos.</p>
     <% } %>
   </main>
 </body>
