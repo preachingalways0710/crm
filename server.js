@@ -9,6 +9,7 @@ const XLSX = require('xlsx');
 const cheerio = require('cheerio');
 const { parse } = require('csv-parse/sync');
 const { readData, updateData } = require('./lib/dataStore');
+const { createAttendanceRouter, gatherings, localPhotoFilename } = require('./lib/attendance');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,11 +20,10 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use('/static', express.static(path.join(__dirname, 'public')));
 app.use(
   session({
     name: 'crm.sid',
-    secret: process.env.APP_SECRET || 'dev-only-secret-change-me',
+    secret: process.env.APP_SECRET || crypto.randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
     rolling: true,
@@ -117,6 +117,8 @@ function normalize(value) {
 }
 
 function normalizePhotoUrl(value) {
+  const filename = localPhotoFilename(value);
+  if (filename) return `/static/uploads/people/${filename}`;
   return normalizeUrlWithScheme(value);
 }
 
@@ -2211,7 +2213,7 @@ app.locals.followUpContactMethods = followUpContactMethods;
 app.locals.followUpContactMethodLabels = followUpContactMethodLabels;
 
 function isAuthEnabled() {
-  return Boolean(getAdminAuthPassword() || getUserAuthPassword());
+  return Boolean(getAdminAuthPassword() || getUserAuthPassword() || getVolunteerAuthPassword());
 }
 
 function getAdminAuthPassword() {
@@ -2232,6 +2234,10 @@ function getUserAuthPassword() {
   return normalize(process.env.CRM_USER_PASSWORD);
 }
 
+function getVolunteerAuthPassword() {
+  return normalize(process.env.CRM_VOLUNTEER_PASSWORD);
+}
+
 function authPasswordSource() {
   const sources = [];
   if (normalize(process.env.CRM_ADMIN_PASSWORD)) sources.push('CRM_ADMIN_PASSWORD');
@@ -2242,6 +2248,7 @@ function authPasswordSource() {
   else if (normalize(process.env.password)) sources.push('password');
 
   if (normalize(process.env.CRM_USER_PASSWORD)) sources.push('CRM_USER_PASSWORD');
+  if (getVolunteerAuthPassword()) sources.push('CRM_VOLUNTEER_PASSWORD');
   return sources.join('+');
 }
 
@@ -2254,6 +2261,11 @@ function resolveLoginRole(submittedPassword) {
   const userPassword = getUserAuthPassword();
   if (userPassword && safePasswordCompare(submittedPassword, userPassword)) {
     return 'user';
+  }
+
+  const volunteerPassword = getVolunteerAuthPassword();
+  if (volunteerPassword && safePasswordCompare(submittedPassword, volunteerPassword)) {
+    return 'volunteer';
   }
 
   return '';
@@ -2269,7 +2281,7 @@ function isSessionAdmin(req) {
   }
 
   // Backward compatibility: when only one password exists, authenticated users are admins.
-  return Boolean(req.session?.isAuthenticated) && !getUserAuthPassword();
+  return Boolean(req.session?.isAuthenticated) && !req.session.role && !getUserAuthPassword();
 }
 
 function requireAdmin(req, res, next) {
@@ -2402,6 +2414,18 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
+  if (req.session?.role === 'volunteer') {
+    const read = req.method === 'GET' || req.method === 'HEAD';
+    if (read && req.path === '/') return res.redirect('/presenca');
+    if (
+      (read && ['/presenca', '/presenca/foto', '/login', '/static/attendance.css', '/static/js/attendance.js'].includes(req.path)) ||
+      (req.method === 'POST' && ['/presenca/marcar', '/presenca/desfazer', '/logout'].includes(req.path))
+    ) {
+      return next();
+    }
+    return res.status(403).send('Acesso restrito à presença de hoje.');
+  }
+
   if (!isAuthEnabled() || isPublicPath(req.path) || req.session?.isAuthenticated) {
     return next();
   }
@@ -2409,6 +2433,23 @@ app.use((req, res, next) => {
   const returnTo = encodeURIComponent(resolveAuthReturnTo(req));
   return res.redirect(`/login?returnTo=${returnTo}`);
 });
+
+app.use('/static', (req, res, next) => {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(req.path);
+  } catch {
+    return res.sendStatus(400);
+  }
+  const file = path.resolve(__dirname, 'public', '.' + decoded);
+  if (file.startsWith(PEOPLE_UPLOADS_DIR + path.sep) && isAuthEnabled() && !req.session?.isAuthenticated) {
+    return res.sendStatus(404);
+  }
+  if (file.startsWith(PEOPLE_UPLOADS_DIR + path.sep)) res.set('Cache-Control', 'private, no-store');
+  next();
+}, express.static(path.join(__dirname, 'public')));
+
+app.use(createAttendanceRouter({ photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin }));
 
 function mapImportRow(row) {
   const joinedAt = toIsoDate(csvField(row, ['joined_at', 'joined at']));
@@ -2529,39 +2570,45 @@ app.get('/login', (req, res) => {
   }
 
   if (req.session?.isAuthenticated) {
+    if (req.session.role === 'volunteer') return res.redirect('/presenca');
     const returnTo = normalize(req.query.returnTo);
-    if (returnTo.startsWith('/')) {
-      return res.redirect(returnTo);
-    }
-    return res.redirect('/people');
+    return res.redirect(safeLoginDestination(returnTo));
   }
 
   return res.render('login', {
-    returnTo: normalize(req.query.returnTo) || '/people',
+    returnTo: safeLoginDestination(req.query.returnTo),
     error: ''
   });
 });
 
-app.post('/login', (req, res) => {
+function safeLoginDestination(value) {
+  const destination = normalize(value);
+  return /^\/(?![\/\\])[^\\\x00-\x20\x7f]*$/.test(destination) ? destination : '/people';
+}
+
+app.post('/login', (req, res, next) => {
   if (!isAuthEnabled()) {
     return res.redirect('/people');
   }
 
   const submitted = normalize(req.body.password);
-  const returnTo = normalize(req.body.returnTo) || '/people';
+  const returnTo = safeLoginDestination(req.body.returnTo);
   const role = resolveLoginRole(submitted);
 
   if (!role) {
     return res.status(401).render('login', {
       returnTo,
-      error: 'Invalid password'
+      error: 'Senha inválida.'
     });
   }
 
-  req.session.isAuthenticated = true;
-  req.session.role = role;
-  req.session.isAdmin = role === 'admin';
-  return res.redirect(returnTo);
+  req.session.regenerate((error) => {
+    if (error) return next(error);
+    req.session.isAuthenticated = true;
+    req.session.role = role;
+    req.session.isAdmin = role === 'admin';
+    return res.redirect(role === 'volunteer' ? '/presenca' : returnTo);
+  });
 });
 
 app.get('/auth-status', (req, res) => {
@@ -4677,6 +4724,18 @@ app.get('/metrics', async (req, res, next) => {
       }))
       .filter((record) => record.serviceDate);
 
+    const namedTotals = new Map();
+    for (const checkIn of data.attendanceCheckIns || []) {
+      const { serviceDate, serviceType } = checkIn;
+      const key = `${serviceDate}|${serviceType}`;
+      if (!namedTotals.has(key)) namedTotals.set(key, { serviceDate, serviceType, headcount: 0 });
+      namedTotals.get(key).headcount += 1;
+    }
+    for (const record of normalizedAttendance) {
+      namedTotals.delete(`${record.serviceDate}|${record.serviceType}`);
+    }
+    normalizedAttendance.push(...namedTotals.values());
+
     const yearRecords = normalizedAttendance
       .filter((record) => new Date(record.serviceDate).getFullYear() === year)
       .sort((a, b) => {
@@ -4740,6 +4799,7 @@ app.get('/metrics', async (req, res, next) => {
       attendanceTotalHeadcount,
       attendanceMessage,
       attendanceType,
+      gatherings,
       totalPeople,
       birthdaysThisMonth,
       upcomingEvents: data.events.length,

@@ -1,5 +1,12 @@
 <%- include('partials-nav', { activeTab }) %>
 
+<% if (isAdmin) { %>
+  <p class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="/metrics/presenca">Presença por pessoa</a>
+    <a class="btn btn-outline-primary" href="/presenca">Presença no culto</a>
+  </p>
+<% } %>
+
 <% if (attendanceMessage) { %>
   <div class="alert alert-<%= attendanceType %>" role="alert">
     <strong><%= attendanceMessage %></strong>
@@ -109,13 +116,18 @@
         <% recordsForYear.forEach((row) => { %>
           <tr>
             <td><%= row.serviceDate %></td>
-            <td><span class="badge bg-azure-lt"><%= serviceTypeLabels[row.serviceType] %></span></td>
+            <td><span class="badge bg-azure-lt"><%= gatherings[row.serviceType]?.label || serviceTypeLabels[row.serviceType] %></span></td>
             <td><strong><%= row.headcount %></strong></td>
             <td class="text-secondary"><%= row.note || '' %></td>
             <td>
               <div class="d-flex gap-1">
-                <a class="btn btn-sm btn-outline-primary" href="/metrics/entry/<%= row.id %>/edit?year=<%= year %>">Edit</a>
-                <button class="btn btn-sm btn-outline-danger" onclick="deleteAttendanceRecord('<%= row.id %>', this)">Delete</button>
+                <% if (isAdmin) { %>
+                  <a class="btn btn-sm btn-outline-primary" href="/metrics/presenca?data=<%= row.serviceDate %>&amp;culto=<%= row.serviceType %>">Lista nominal</a>
+                <% } %>
+                <% if (row.id) { %>
+                  <a class="btn btn-sm btn-outline-primary" href="/metrics/entry/<%= row.id %>/edit?year=<%= year %>">Edit</a>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteAttendanceRecord('<%= row.id %>', this)">Delete</button>
+                <% } %>
               </div>
             </td>
           </tr>

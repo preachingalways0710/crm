@@ -77,3 +77,23 @@ Primary data is in:
 - `data/data.json`
 
 Back this file up regularly.
+
+## Presença no culto
+
+- No hPanel, nas variáveis de ambiente do aplicativo Node.js do CRM, adicione
+  `CRM_VOLUNTEER_PASSWORD` com uma senha própria para o acesso de voluntário,
+  diferente das senhas de administrador e de usuário. A função segue o modelo
+  atual de senhas por função do CRM. Entregue essa senha à pessoa que vai
+  registrar a presença. Se ela já estiver conectada com outra função, deve
+  sair antes de entrar com a senha de voluntário.
+- No celular, abra [Presença no culto](https://crm.meuibbv.com/presenca).
+  A data segue o horário de Porto Velho. Aos domingos, a tela sugere EBD
+  das 6h às 11h59 e o culto da noite das 17h às 22h59. Fora dessas faixas,
+  o voluntário escolhe entre as duas reuniões. A única opção de quarta é o
+  culto da noite.
+- O administrador pode abrir **Metrics → Presença por pessoa** e selecionar a
+  data e o culto. A lista usa os cadastros disponíveis para a data e preserva
+  o registro de quem foi marcado mesmo se o cadastro for removido depois.
+  Se houver um total lançado ou importado para aquele culto, o gráfico usa
+  esse total. Nos demais cultos com marcações, usa o número de presenças
+  registradas por nome.

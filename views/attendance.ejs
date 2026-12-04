@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Presença no culto</title>
+  <link rel="stylesheet" href="/static/attendance.css" />
+  <script defer src="/static/js/attendance.js"></script>
+</head>
+<body>
+  <main class="attendance" data-date="<%= date %>" data-type="<%= type %>" data-token="<%= token %>">
+    <header class="attendance-header">
+      <% if (authEnabled) { %>
+        <form method="post" action="/logout"><button class="text-button" type="submit">Sair</button></form>
+      <% } %>
+      <h1>Presença no culto</h1>
+      <p class="date"><time datetime="<%= date %>"><%= dateLabel %></time></p>
+      <% if (type) { %>
+        <div class="gathering">
+          <h2><%= gatherings[type].label %></h2>
+          <% if (choices.length > 1) { %>
+            <a href="/presenca?culto=escolher">Trocar culto</a>
+          <% } %>
+        </div>
+      <% } %>
+    </header>
+    <% if (type) { %>
+      <noscript><p>Ative o JavaScript no navegador para registrar presença.</p></noscript>
+      <ul class="roster" aria-label="Lista de pessoas">
+        <% people.forEach((person) => { %>
+          <li class="person" data-person="<%= person.id %>">
+            <span class="photo" aria-hidden="true">
+              <%= person.initials %>
+              <% if (person.photo) { %>
+                <img src="<%= person.photo %>" alt="" loading="lazy" width="64" height="64" />
+              <% } %>
+            </span>
+            <span class="name"><%= person.name %></span>
+            <button class="mark" type="button" <%= person.present ? 'data-present disabled' : '' %>><%= person.present ? '✓ Presente' : 'Presente' %></button>
+            <div class="feedback">
+              <span class="status" role="status"></span>
+              <button class="text-button undo" type="button" hidden>Desfazer</button>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (!people.length) { %><p class="empty">Nenhuma pessoa cadastrada.</p><% } %>
+    <% } else if (choices.length) { %>
+      <section class="choose">
+        <h2>Qual culto você está registrando?</h2>
+        <% choices.forEach((choice) => { %>
+          <a href="/presenca?culto=<%= choice %>"><%= gatherings[choice].label %></a>
+        <% }) %>
+      </section>
+    <% } else { %>
+      <p class="empty">Nenhum culto programado para hoje.</p>
+    <% } %>
+  </main>
+</body>
+</html>

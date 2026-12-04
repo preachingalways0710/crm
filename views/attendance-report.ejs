@@ -1,0 +1,47 @@
+<%- include('partials-nav', { activeTab }) %>
+
+<main lang="pt-BR">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+    <h1 class="mb-0">Presença por pessoa</h1>
+    <a href="/metrics">Voltar às métricas</a>
+  </div>
+  <form method="get" action="/metrics/presenca" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-4">
+      <label class="form-label" for="report-date">Data</label>
+      <input id="report-date" class="form-control" name="data" type="date" value="<%= date %>" max="<%= today %>" required />
+    </div>
+    <div class="col-sm-5">
+      <label class="form-label" for="report-gathering">Culto</label>
+      <select id="report-gathering" class="form-select" name="culto">
+        <% Object.entries(gatherings).forEach(([key, gathering]) => { %>
+          <option value="<%= key %>" <%= type === key ? 'selected' : '' %>><%= gathering.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-sm-auto"><button class="btn btn-primary" type="submit">Consultar</button></div>
+  </form>
+
+  <% if (validGathering) { %>
+    <p>Lista baseada nos cadastros disponíveis para a data. Lançamentos com apenas o total de pessoas aparecem em Métricas.</p>
+    <div class="row g-3">
+      <% [{ title: 'Presentes', people: present }, { title: 'Sem registro de presença', people: unmarked }].forEach((group) => { %>
+        <section class="col-md-6">
+          <div class="card">
+            <h2 class="card-header mb-0"><%= group.title %> (<%= group.people.length %>)</h2>
+            <% if (group.people.length) { %>
+              <ul class="list-group list-group-flush">
+                <% group.people.forEach((person) => { %><li class="list-group-item"><%= person.name %></li><% }) %>
+              </ul>
+            <% } else { %>
+              <p class="card-body mb-0">Nenhuma pessoa nesta lista.</p>
+            <% } %>
+          </div>
+        </section>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p>Selecione um culto realizado na data indicada.</p>
+  <% } %>
+</main>
+
+<%- include('partials-footer') %>
