@@ -88,8 +88,10 @@ Back this file up regularly.
   e a senha à pessoa que vai registrar a presença. Se ela já estiver conectada com outra função, deve
   sair antes de entrar com a senha de voluntário.
 - No celular, abra [Chamada da EBD](https://crm.meuibbv.com/presenca).
-  O voluntário pode registrar a presença no domingo atual, no horário de
-  Porto Velho. A lista inclui automaticamente **Membro** e **Membro Votante**.
+  Em **Data**, o voluntário pode escolher o domingo da chamada e registrar
+  presenças ou ajustar a contagem de um domingo anterior. A tela abre no
+  domingo mais recente, no horário de Porto Velho. A lista inclui
+  automaticamente **Membro** e **Membro Votante**.
   Para incluir outras pessoas, use a tag `EBD` no cadastro ou adicione a tag
   a vários nomes em **People → Bulk Update → Add Tag**.
 - Em **Presentes sem marcação por nome**, conte visitantes, crianças ou outras

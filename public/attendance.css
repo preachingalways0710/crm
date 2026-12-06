@@ -46,6 +46,8 @@ h2 { font-size: 1.1rem; margin: 0; }
   font: inherit;
 }
 
+.attendance-period input { min-width: 9rem; }
+
 .headcount {
   margin: .25rem 0 1rem;
   padding: .8rem;

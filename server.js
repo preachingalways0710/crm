@@ -2429,7 +2429,7 @@ app.use((req, res, next) => {
     ) {
       return next();
     }
-    return res.status(403).send('Acesso restrito à presença de hoje.');
+    return res.status(403).send('Acesso restrito à Chamada da EBD.');
   }
 
   if (!isAuthEnabled() || isPublicPath(req.path) || req.session?.isAuthenticated) {

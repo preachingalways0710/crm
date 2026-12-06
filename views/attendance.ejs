@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
   <title>Chamada da EBD</title>
-  <link rel="stylesheet" href="/static/attendance.css?v=ebd-datas" />
+  <link rel="stylesheet" href="/static/attendance.css?v=ebd-data-picker" />
   <script defer src="/static/js/attendance.js?v=ebd"></script>
 </head>
 <body>
@@ -16,15 +16,17 @@
       <% } %>
       <h1>Chamada da EBD</h1>
       <p class="date"><time datetime="<%= date %>"><%= dateLabel %></time></p>
-      <% if (canEditPast) { %>
+      <% if (isAdmin) { %>
         <a class="text-button" href="/people">Voltar ao CRM</a>
       <% } %>
     </header>
     <% if (canEditPast) { %>
       <form class="attendance-period" method="get" action="/presenca">
-        <label for="attendance-service">Culto
-          <select id="attendance-service" name="culto"><option value="sun_am">EBD</option></select>
-        </label>
+        <% if (isAdmin) { %>
+          <label for="attendance-service">Culto
+            <select id="attendance-service" name="culto"><option value="sun_am">EBD</option></select>
+          </label>
+        <% } %>
         <label for="attendance-date">Data
           <input id="attendance-date" type="date" name="data" value="<%= date %>" max="<%= today %>" required />
         </label>
