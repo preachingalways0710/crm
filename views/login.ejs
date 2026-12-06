@@ -14,7 +14,7 @@
       <div class="container container-tight py-6">
         <div class="card card-md">
           <div class="card-body">
-            <h2 class="h2 text-center mb-4"><%= attendanceLogin ? 'Presença no culto' : 'Entrar no CRM' %></h2>
+            <h2 class="h2 text-center mb-4"><%= attendanceLogin ? 'Chamada da EBD' : 'Entrar no CRM' %></h2>
             <% if (error) { %>
               <div class="alert alert-danger" role="alert"><%= error %></div>
             <% } %>
@@ -23,7 +23,8 @@
               <% if (attendanceLogin) { %>
                 <div class="mb-3">
                   <label class="form-label" for="username">Usuário (voluntário)</label>
-                  <input id="username" type="text" class="form-control" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" />
+                  <input id="username" type="text" class="form-control" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-help" />
+                  <div class="form-hint" id="username-help">Para entrar como administrador, deixe este campo em branco.</div>
                 </div>
               <% } %>
               <div class="mb-3">
@@ -34,13 +35,11 @@
                 <button type="submit" class="btn btn-primary w-100">Entrar</button>
               </div>
             </form>
-            <p class="text-center mt-3 mb-0">
-              <% if (attendanceLogin) { %>
-                <a href="/login">Entrar no CRM como administrador</a>
-              <% } else { %>
-                <a href="/presenca">Entrar como voluntário da EBD</a>
-              <% } %>
-            </p>
+            <% if (attendanceLogin) { %>
+              <p class="text-center mt-3 mb-0">
+                <a href="/login?returnTo=%2Fpeople">Entrar no CRM como administrador</a>
+              </p>
+            <% } %>
           </div>
         </div>
       </div>

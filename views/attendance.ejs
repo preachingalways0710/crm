@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
-  <title>Presença no culto</title>
-  <link rel="stylesheet" href="/static/attendance.css?v=ebd" />
+  <title>Chamada da EBD</title>
+  <link rel="stylesheet" href="/static/attendance.css?v=ebd-datas" />
   <script defer src="/static/js/attendance.js?v=ebd"></script>
 </head>
 <body>
@@ -14,12 +14,23 @@
       <% if (authEnabled) { %>
         <form method="post" action="/logout"><button class="text-button" type="submit">Sair</button></form>
       <% } %>
-      <h1>Presença no culto</h1>
+      <h1>Chamada da EBD</h1>
       <p class="date"><time datetime="<%= date %>"><%= dateLabel %></time></p>
-      <% if (type) { %>
-        <h2>Escola Bíblica Dominical (EBD)</h2>
+      <% if (canEditPast) { %>
+        <a class="text-button" href="/people">Voltar ao CRM</a>
       <% } %>
     </header>
+    <% if (canEditPast) { %>
+      <form class="attendance-period" method="get" action="/presenca">
+        <label for="attendance-service">Culto
+          <select id="attendance-service" name="culto"><option value="sun_am">EBD</option></select>
+        </label>
+        <label for="attendance-date">Data
+          <input id="attendance-date" type="date" name="data" value="<%= date %>" max="<%= today %>" required />
+        </label>
+        <button class="mark" type="submit">Abrir lista</button>
+      </form>
+    <% } %>
     <% if (type) { %>
       <noscript><p>Ative o JavaScript no navegador para registrar presença.</p></noscript>
       <form class="headcount" method="post" action="/presenca/contagem" data-named="<%= namedCount %>" data-extra="<%= extraCount ?? '' %>">
@@ -53,6 +64,8 @@
         <% }) %>
       </ul>
       <% if (!people.length) { %><p class="empty">A lista da EBD ainda está vazia.</p><% } %>
+    <% } else if (canEditPast) { %>
+      <p class="empty" role="alert">Selecione a data de um domingo até hoje.</p>
     <% } else { %>
       <p class="empty">A EBD acontece aos domingos.</p>
     <% } %>

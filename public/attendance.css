@@ -26,6 +26,26 @@ h2 { font-size: 1.1rem; margin: 0; }
 .date { color: #495976; margin: 0 0 .6rem; }
 .date::first-letter { text-transform: uppercase; }
 
+.attendance-period {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: .25rem 0 .85rem;
+}
+
+.attendance-period label { display: grid; gap: .25rem; font-weight: 700; }
+.attendance-period input,
+.attendance-period select {
+  min-height: 3rem;
+  padding: .4rem;
+  border: 1px solid #899bb3;
+  border-radius: .5rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
 .headcount {
   margin: .25rem 0 1rem;
   padding: .8rem;

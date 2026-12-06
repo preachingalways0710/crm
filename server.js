@@ -2455,7 +2455,9 @@ app.use('/static', (req, res, next) => {
   next();
 }, express.static(path.join(__dirname, 'public')));
 
-app.use(createAttendanceRouter({ photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin, normalizePersonTags }));
+app.use(createAttendanceRouter({
+  photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin, normalizePersonTags, normalizeMembershipType
+}));
 
 function mapImportRow(row) {
   const joinedAt = toIsoDate(csvField(row, ['joined_at', 'joined at']));
@@ -2571,6 +2573,7 @@ async function importPeopleRows(rows) {
 }
 
 app.get('/login', (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   if (!isAuthEnabled()) {
     return res.redirect('/people');
   }

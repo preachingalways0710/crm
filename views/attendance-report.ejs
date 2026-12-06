@@ -29,7 +29,8 @@
           · <strong>Total registrado na EBD:</strong> <%= present.length + (extraCount ?? 0) %>
         <% } %>
       </p>
-      <p>Para incluir alguém na lista da EBD, adicione a tag <strong>EBD</strong> no cadastro. Os totais lançados manualmente aparecem em Métricas.</p>
+      <p>Membros entram na lista automaticamente. Para incluir outra pessoa, adicione a tag <strong>EBD</strong> no cadastro.</p>
+      <p><a class="btn btn-outline-primary" href="/presenca?culto=sun_am&amp;data=<%= date %>">Registrar presença nesta data</a></p>
     <% } else { %>
       <p>Lista baseada nos cadastros disponíveis para a data. Lançamentos com apenas o total de pessoas aparecem em Métricas.</p>
     <% } %>
