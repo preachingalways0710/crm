@@ -2877,7 +2877,7 @@ app.get('/people', async (req, res, next) => {
 
     let q = normalize(req.query.q);
     let followups = normalizeFollowupsFilter(req.query.followups);
-    let membershipTypeFilter = normalizeMembershipTypeFilter(req.query.membershipType);
+    let membershipTypeFilter = normalizeMembershipTypeFilter(req.query.membershipType ?? 'Membro Votante');
     let tagFilter = normalize(req.query.tag);
     let peopleStatusFilter = normalizePeopleStatusFilter(req.query.peopleStatus);
 
@@ -2966,7 +2966,7 @@ app.get('/people', async (req, res, next) => {
     } else {
       if (q) basePaginationParams.set('q', q);
       if (followups === 'open') basePaginationParams.set('followups', followups);
-      if (membershipTypeFilter) basePaginationParams.set('membershipType', membershipTypeFilter);
+      basePaginationParams.set('membershipType', membershipTypeFilter);
       if (tagFilter) basePaginationParams.set('tag', tagFilter);
       if (peopleStatusFilter !== 'active') basePaginationParams.set('peopleStatus', peopleStatusFilter);
     }
