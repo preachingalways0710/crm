@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const { zones, state: loaded } = JSON.parse($('bootstrap').textContent);
   const town = $('town');
-  const housingLabels = { sparse: 'Few or no homes', none: 'No homes', 'one-two': '1–2 homes' };
+  const housingLabels = { sparse: 'Poucas ou nenhuma casa', none: 'Nenhuma casa', 'one-two': '1–2 casas' };
   const overview = [45, 99, 1310, 976];
   let state = loaded;
   let zone,
@@ -131,10 +131,10 @@
     $('instruction').hidden = !mode;
     $('instruction').textContent =
       mode === 'pin'
-        ? 'Tap the house or landmark to revisit.'
+        ? 'Toque na casa ou no ponto de referência da visita de retorno.'
         : start
-          ? '2 of 2 · Tap the end point.'
-          : '1 of 2 · Tap the starting point.';
+          ? '2 de 2 · Toque no ponto final.'
+          : '1 de 2 · Toque no ponto inicial.';
     town.style.cursor = mode ? 'crosshair' : '';
   }
 
@@ -165,7 +165,8 @@
     return n + ' ' + (n === 1 ? singular : plural);
   }
   function dateLabel(value) {
-    return new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString(undefined, {
+    return new Date(value.length === 10 ? value + 'T12:00:00Z' : value).toLocaleDateString('pt-BR', {
+      timeZone: 'America/Porto_Velho',
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -241,7 +242,7 @@
       );
     const list = $('returnList');
     list.replaceChildren();
-    if (!pins.length) list.append(node('p', 'No return visits pinned.', 'empty'));
+    if (!pins.length) list.append(node('p', 'Nenhuma visita de retorno marcada.', 'empty'));
     for (const pin of pins) {
       const row = node('div', undefined, 'entry');
       row.id = 'item-' + pin.id;
@@ -251,10 +252,10 @@
         node(
           'p',
           pin.status === 'completed'
-            ? 'Completed'
+            ? 'Concluída'
             : pin.dueDate
-              ? 'Return ' + dateLabel(pin.dueDate)
-              : 'Open visit',
+              ? 'Retorno em ' + dateLabel(pin.dueDate)
+              : 'Visita pendente',
           'item-meta'
         )
       );
@@ -270,7 +271,7 @@
       ret.type = 'hidden';
       ret.name = 'returnTo';
       ret.value = '/map?zone=' + zone.id + '&pin=' + pin.id;
-      const locate = node('button', 'Show on map');
+      const locate = node('button', 'Mostrar no mapa');
       locate.type = 'button';
       locate.onclick = () => {
         selectedMark = pin.id;
@@ -283,16 +284,16 @@
         ret,
         locate,
         ' ',
-        node('button', pin.status === 'completed' ? 'Reopen visit' : 'Mark visited')
+        node('button', pin.status === 'completed' ? 'Reabrir visita' : 'Marcar como visitado')
       );
       row.append(form);
       list.append(row);
     }
 
-    renderLines(stretches(zone.id), $('stretchList'), 'No stretches marked yet.');
+    renderLines(stretches(zone.id), $('stretchList'), 'Nenhum trecho marcado.');
     const housing = (state.housing || []).filter((s) => s.zoneId === zone.id);
     $('housingCount').textContent = housing.length;
-    renderLines(housing, $('housingList'), 'No housing marks yet.');
+    renderLines(housing, $('housingList'), 'Nenhuma marcação de moradias.');
   }
 
   function renderLines(lines, list, emptyMessage) {
@@ -305,7 +306,7 @@
         const row = node('div', undefined, 'entry');
         row.id = 'item-' + s.id;
         row.classList.toggle('highlight', s.id === selectedMark);
-        const label = s.housing ? housingLabels[s.housing] : 'Stretch';
+        const label = s.housing ? housingLabels[s.housing] : 'Trecho';
         const show = node('button', label + ' ' + (s.housing ? '· ' : '') + (lines.length - i));
         show.type = 'button';
         show.onclick = () => {
@@ -315,14 +316,14 @@
           render();
           document.querySelector('.map-card').scrollIntoView({ block: 'nearest' });
         };
-        const del = node('button', 'Remove', 'danger');
+        const del = node('button', 'Remover', 'danger');
         del.onclick = () => {
           const collection = s.housing ? 'housing' : 'stretches';
-          if (confirm(s.housing ? 'Remove this housing mark?' : 'Remove this walked stretch?'))
-            save('/api/field-map/' + collection + '/' + s.id, 'DELETE', null, 'Mark removed.');
+          if (confirm(s.housing ? 'Remover esta marcação de moradias?' : 'Remover este trecho percorrido?'))
+            save('/api/field-map/' + collection + '/' + s.id, 'DELETE', null, 'Marcação removida.');
         };
         row.append(
-          node('p', s.createdAt ? dateLabel(s.createdAt) : 'From the paper map', 'item-meta'),
+          node('p', s.createdAt ? dateLabel(s.createdAt) : 'Do mapa em papel', 'item-meta'),
           show,
           ' ',
           del
@@ -341,10 +342,10 @@
       const row = node('button', undefined, 'zone-row' + (done ? ' done' : ''));
       const main = node('span', undefined, 'row-main');
       main.append(
-        node('strong', 'Zone ' + z.id),
+        node('strong', 'Zona ' + z.id),
         node(
           'small',
-          done ? 'Completed' : walked ? count(walked, 'stretch', 'stretches') + ' walked' : z.landmark
+          done ? 'Concluída' : walked ? count(walked, 'trecho percorrido', 'trechos percorridos') : z.landmark
         )
       );
       row.append(node('span', String(z.id), 'number'), main, node('span', '›', 'chevron'));
@@ -361,19 +362,19 @@
     });
     $('overview').hidden = Boolean(zone);
     $('detail').hidden = !zone;
-    $('mapTitle').textContent = zone ? 'Zone ' + zone.id + ' map' : 'Town overview';
+    $('mapTitle').textContent = zone ? 'Mapa da zona ' + zone.id : 'Visão geral da cidade';
     if (zone) {
-      $('detailTitle').textContent = 'Zone ' + zone.id;
+      $('detailTitle').textContent = 'Zona ' + zone.id;
       $('landmark').textContent = zone.landmark;
       $('counts').textContent =
-        count(stretches(zone.id).length, 'stretch', 'stretches') +
-        ' walked · ' +
-        count(openPins(zone.id).length, 'open visit', 'open visits');
+        count(stretches(zone.id).length, 'trecho percorrido', 'trechos percorridos') +
+        ' · ' +
+        count(openPins(zone.id).length, 'visita pendente', 'visitas pendentes');
       const completed = state.completed.includes(zone.id);
       $('completionHint').textContent = completed
-        ? 'This zone is marked complete.'
-        : 'Mark this zone complete once you’ve covered the homes on each street. Return visits can stay open.';
-      $('zoneStatus').textContent = completed ? 'Reopen zone' : 'Mark zone complete';
+        ? 'Esta zona foi marcada como concluída.'
+        : 'Conclua a zona depois de percorrer as casas de todas as ruas. As visitas de retorno podem ficar pendentes.';
+      $('zoneStatus').textContent = completed ? 'Reabrir zona' : 'Concluir zona';
       renderEntries();
     }
     drawMarks();
@@ -394,9 +395,9 @@
         body: body ? JSON.stringify(body) : undefined
       });
       if (!res.headers.get('content-type')?.includes('application/json'))
-        throw new Error('Could not save. Check your connection and CRM login, then try again.');
+        throw new Error('Não foi possível salvar. Verifique a conexão e se você está no CRM. Depois, tente novamente.');
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not save.');
+      if (!res.ok) throw new Error(data.error || 'Não foi possível salvar.');
       state = data;
       if ($('visitDialog').open) $('visitDialog').close();
       edit();
@@ -404,7 +405,7 @@
       message(success);
     } catch (err) {
       const text =
-        err instanceof TypeError ? 'Could not reach the CRM. Reconnect and try again.' : err.message;
+        err instanceof TypeError ? 'Não foi possível acessar o CRM. Verifique a conexão e tente novamente.' : err.message;
       if ($('visitDialog').open) $('formError').textContent = text;
       else if (mode) $('instruction').textContent = text;
       message(text, true);
@@ -424,7 +425,7 @@
       const shape = $('zones').querySelector('[data-zone="' + zone.id + '"]');
       const p = new DOMPoint(...point);
       if (!shape.isPointInFill(p) && !shape.isPointInStroke(p)) {
-        $('instruction').textContent = 'Tap inside Zone ' + zone.id + '.';
+        $('instruction').textContent = 'Toque dentro da zona ' + zone.id + '.';
         return;
       }
       if (mode !== 'pin' && start) {
@@ -438,7 +439,7 @@
             end: point,
             housing: mode === 'housing' ? $('housingKind').value : undefined
           },
-          mode === 'housing' ? 'Street housing saved.' : 'Walked stretch saved.'
+          mode === 'housing' ? 'Marcação de moradias salva.' : 'Trecho percorrido salvo.'
         );
       } else {
         start = point;
@@ -455,7 +456,7 @@
         if (mode === 'pin') {
           $('visitForm').reset();
           $('formError').textContent = '';
-          $('dialogZone').textContent = 'Zone ' + zone.id + ' · ' + zone.landmark;
+          $('dialogZone').textContent = 'Zona ' + zone.id + ' · ' + zone.landmark;
           $('visitDialog').showModal();
         }
         updateTools();
@@ -549,7 +550,7 @@
       '/api/field-map/marks/' + id,
       'PUT',
       { type: 'pin', zoneId: zone.id, start, ...fields },
-      'Return visit saved.'
+      'Visita de retorno salva.'
     );
   };
   $('zoneStatus').onclick = () => {
@@ -558,7 +559,7 @@
       '/api/field-map/zones/' + zone.id,
       'PUT',
       { completed },
-      completed ? 'Zone marked complete.' : 'Zone reopened.'
+      completed ? 'Zona concluída.' : 'Zona reaberta.'
     );
   };
   const query = new URLSearchParams(location.search);

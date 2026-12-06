@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#173e36">
-  <title>Visitation map · Itapuã do Oeste</title>
+  <title>Evangelismo · Itapuã do Oeste</title>
   <link rel="stylesheet" href="/static/field-map.css">
 </head>
 <body>
@@ -18,20 +18,20 @@
     </defs>
   </svg>
   <header class="mast"><div class="mast-inner">
-    <a href="/map" class="brand"><span class="brand-mark"><svg><use href="#map-icon"/></svg></span>Visitation</a>
-    <a href="/people" class="dashboard-link">CRM dashboard</a>
+    <a href="/map" class="brand"><span class="brand-mark"><svg><use href="#map-icon"/></svg></span>Evangelismo</a>
+    <a href="/people" class="dashboard-link">Voltar ao CRM</a>
   </div></header>
   <main>
-    <div class="title-row"><div><p class="location"><svg><use href="#pin-icon"/></svg> Itapuã do Oeste, RO</p><h1>Visitation map</h1></div>
-      <div class="total"><div><strong id="totalDone"></strong> zones complete</div><progress id="progress" max="9" value="0" aria-label="Zones completed"></progress></div>
+    <div class="title-row"><div><p class="location"><svg><use href="#pin-icon"/></svg> Itapuã do Oeste, RO</p><h1>Mapa de evangelismo</h1></div>
+      <div class="total"><div><strong id="totalDone"></strong> zonas concluídas</div><progress id="progress" max="9" value="0" aria-label="Zonas concluídas"></progress></div>
     </div>
     <div class="workspace">
-      <section class="map-card" aria-label="Interactive visitation map">
-        <div class="map-bar"><strong id="mapTitle">Town overview</strong>
-          <label class="map-source"><span class="sr">Map background</span><select id="source"><option value="street">Street map</option><option value="paper">Paper map</option></select></label>
+      <section class="map-card" aria-label="Mapa interativo de evangelismo">
+        <div class="map-bar"><strong id="mapTitle">Visão geral da cidade</strong>
+          <label class="map-source"><span class="sr">Base do mapa</span><select id="source"><option value="street">Mapa de ruas</option><option value="paper">Mapa em papel</option></select></label>
         </div>
         <div class="canvas">
-          <svg id="town" viewBox="45 99 1310 976" aria-label="Map of the nine visitation zones in Itapuã do Oeste">
+          <svg id="town" viewBox="45 99 1310 976" aria-label="Mapa das nove zonas de evangelismo em Itapuã do Oeste">
             <defs>
               <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0v34" fill="none" stroke="#dce0d7" stroke-width=".9"/></pattern>
               <clipPath id="boundaries"><% zones.forEach(z => { %><polygon points="<%= z.polygon.map(p => p.join(',')).join(' ') %>"/><% }) %></clipPath>
@@ -47,39 +47,39 @@
               <g id="labels" class="map-labels" aria-hidden="true"></g>
             </g>
             <image id="paper" x="45" y="99" width="1310" height="976" preserveAspectRatio="none" visibility="hidden"/>
-            <g id="zones"><% zones.forEach(z => { %><polygon data-zone="<%= z.id %>" class="boundary" points="<%= z.polygon.map(p => p.join(',')).join(' ') %>"><title>Zone <%= z.id %> · <%= z.landmark %></title></polygon><% }) %></g>
+            <g id="zones"><% zones.forEach(z => { %><polygon data-zone="<%= z.id %>" class="boundary" points="<%= z.polygon.map(p => p.join(',')).join(' ') %>"><title>Zona <%= z.id %> · <%= z.landmark %></title></polygon><% }) %></g>
             <g id="badges"><% zones.forEach(z => { %><g data-zone="<%= z.id %>" transform="translate(<%= z.label.join(' ') %>)"><rect x="-22" y="-22" width="44" height="44" rx="12"/><text y="1"><%= z.id %></text></g><% }) %></g>
             <g id="marks"></g><g id="draft"></g>
           </svg>
-          <div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit map"><svg><use href="#fit-icon"/></svg></button></div>
+          <div class="zoom"><button id="plus" aria-label="Aproximar">+</button><button id="minus" aria-label="Afastar">−</button><button id="fit" aria-label="Enquadrar mapa"><svg><use href="#fit-icon"/></svg></button></div>
         </div>
-        <div class="map-bottom"><div class="legend"><span><i class="swatch line"></i>Walked</span><span><i class="swatch sparse"></i>Few or no homes</span><span><i class="swatch pin"></i>Follow-up</span><span><i class="swatch complete"></i>Completed zone</span></div>
+        <div class="map-bottom"><div class="legend"><span><i class="swatch line"></i>Trecho percorrido</span><span><i class="swatch sparse"></i>Poucas ou nenhuma casa</span><span><i class="swatch pin"></i>Visita de retorno</span><span><i class="swatch complete"></i>Zona concluída</span></div>
         <div id="tools" hidden>
-          <button id="walk" class="primary"><svg><use href="#line-icon"/></svg>Mark a stretch</button>
-          <button id="visit"><svg><use href="#pin-icon"/></svg>Pin follow-up</button>
-          <button id="housingTool"><i class="swatch sparse" aria-hidden="true"></i>Mark housing</button>
-          <label id="housingChoice" hidden>Homes on this stretch
-            <select id="housingKind"><option value="sparse">Few or no homes</option><option value="none">No homes</option><option value="one-two">1–2 homes</option></select>
+          <button id="walk" class="primary"><svg><use href="#line-icon"/></svg>Marcar trecho</button>
+          <button id="visit"><svg><use href="#pin-icon"/></svg>Marcar retorno</button>
+          <button id="housingTool"><i class="swatch sparse" aria-hidden="true"></i>Marcar moradias</button>
+          <label id="housingChoice" hidden>Casas neste trecho
+            <select id="housingKind"><option value="sparse">Poucas ou nenhuma casa</option><option value="none">Nenhuma casa</option><option value="one-two">1–2 casas</option></select>
           </label>
           <p id="instruction" role="status" hidden></p>
-          <button id="cancel" hidden>Cancel</button>
+          <button id="cancel" hidden>Cancelar</button>
         </div></div>
       </section>
-      <aside class="side"><div id="overview"><div class="side-head"><h2>Zones</h2><span>9</span></div><p class="hint">Choose a zone to mark your visit.</p><div id="zoneList"></div></div>
-        <div id="detail" hidden><button id="allZones" class="back"><svg><use href="#back-icon"/></svg>All zones</button><h2 id="detailTitle"></h2><p id="landmark" class="hint"></p><div id="counts"></div>
+      <aside class="side"><div id="overview"><div class="side-head"><h2>Zonas</h2><span>9</span></div><p class="hint">Escolha uma zona para registrar a visita.</p><div id="zoneList"></div></div>
+        <div id="detail" hidden><button id="allZones" class="back"><svg><use href="#back-icon"/></svg>Todas as zonas</button><h2 id="detailTitle"></h2><p id="landmark" class="hint"></p><div id="counts"></div>
           <p class="hint" id="completionHint"></p>
-          <button id="zoneStatus" aria-describedby="completionHint"></button><h3>Return visits</h3><div id="returnList"></div><h3>Walked stretches</h3><div id="stretchList"></div>
-          <details id="housingPanel"><summary>Streets with few or no homes (<span id="housingCount"></span>)</summary><div id="housingList"></div></details></div>
+          <button id="zoneStatus" aria-describedby="completionHint"></button><h3>Visitas de retorno</h3><div id="returnList"></div><h3>Trechos percorridos</h3><div id="stretchList"></div>
+          <details id="housingPanel"><summary>Ruas com poucas ou nenhuma casa (<span id="housingCount"></span>)</summary><div id="housingList"></div></details></div>
       </aside>
     </div>
     <p id="message" role="status" aria-live="polite"></p>
   </main>
-  <dialog id="visitDialog"><form id="visitForm"><h2>Pin follow-up</h2><p class="hint" id="dialogZone"></p>
-    <label>Household or landmark<input name="title" maxlength="160" placeholder="e.g. Blue house beside the praça" required></label>
-    <label>Return date <small>(optional)</small><input name="dueDate" type="date"></label>
-    <label>Visit notes <small>(optional)</small><textarea name="notes" maxlength="1500" rows="3"></textarea></label>
-    <p id="formError" role="alert"></p><div class="dialog-actions"><button type="button" id="dismiss">Cancel</button><button class="primary" type="submit">Save follow-up</button></div>
+  <dialog id="visitDialog"><form id="visitForm"><h2>Marcar retorno</h2><p class="hint" id="dialogZone"></p>
+    <label>Casa ou ponto de referência<input name="title" maxlength="160" placeholder="Ex.: casa azul ao lado da praça" required></label>
+    <label>Data do retorno <small>(opcional)</small><input name="dueDate" type="date"></label>
+    <label>Observações da visita <small>(opcional)</small><textarea name="notes" maxlength="1500" rows="3"></textarea></label>
+    <p id="formError" role="alert"></p><div class="dialog-actions"><button type="button" id="dismiss">Cancelar</button><button class="primary" type="submit">Salvar retorno</button></div>
   </form></dialog>
   <script type="application/json" id="bootstrap"><%- JSON.stringify({ zones, state }).replace(/</g, '\\u003c') %></script>
-  <script src="/static/js/field-map.js" defer></script>
+  <script src="/static/js/field-map.js?v=evangelismo" defer></script>
 </body></html>
