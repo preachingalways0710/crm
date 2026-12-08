@@ -1,0 +1,43 @@
+<div class="col-12" data-person-photo-editor data-save-url="<%= photoSaveUrl %>">
+  <p class="form-label">Profile photo</p>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <span class="avatar avatar-xl person-photo-preview" data-person-photo-preview aria-hidden="true">
+      <span><%= photoFallback %></span>
+      <img src="<%= photoSource || '' %>" alt="" <%= photoSource ? '' : 'hidden' %> />
+    </span>
+    <button class="btn btn-outline-primary" type="button" data-photo-trigger><%= photoSource ? 'Change photo' : 'Add photo' %></button>
+  </div>
+  <p class="mt-2 mb-0 text-secondary" data-photo-status role="status"></p>
+  <details class="mt-2">
+    <summary>Photo URL</summary>
+    <label class="visually-hidden" for="person-photo-url">Photo URL</label>
+    <input class="form-control mt-2" id="person-photo-url" name="photoUrl" value="<%= photoSource || '' %>" placeholder="https://…" />
+  </details>
+  <dialog class="person-photo-dialog" aria-labelledby="person-crop-title">
+    <h2 id="person-crop-title">Profile photo</h2>
+    <div class="text-center mb-3" data-photo-placeholder>
+      <span class="avatar avatar-xl person-photo-preview" data-person-photo-preview aria-hidden="true">
+        <span><%= photoFallback %></span>
+        <img src="<%= photoSource || '' %>" alt="" <%= photoSource ? '' : 'hidden' %> />
+      </span>
+      <p class="text-secondary mt-2 mb-0">Choose a photo to preview and crop it.</p>
+    </div>
+    <label class="form-label" for="person-photo-file">Choose a photo</label>
+    <input class="form-control" id="person-photo-file" name="photoFile" type="file" accept="image/*" />
+    <div class="mt-3" data-photo-controls hidden>
+      <p class="text-secondary mb-2">Drag the photo to position it, then adjust the zoom.</p>
+      <div class="person-photo-stage"><img data-photo-source alt="Photo to crop" /></div>
+      <label class="form-label mt-3" for="person-crop-zoom">Zoom</label>
+      <input class="form-range" id="person-crop-zoom" type="range" min="1" max="3" step="0.01" value="1" />
+    </div>
+    <p class="text-danger mt-2 mb-0" data-photo-error role="alert" hidden></p>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+      <button class="btn btn-outline-secondary" type="button" data-photo-cancel>Cancel</button>
+      <button class="btn btn-primary" type="button" data-photo-confirm hidden><%= photoSaveUrl ? 'Save photo' : 'Use photo' %></button>
+    </div>
+  </dialog>
+  <noscript><input class="form-control mt-2" type="file" name="photoFile" accept="image/*" aria-label="Upload photo" /></noscript>
+</div>
+<link rel="stylesheet" href="/static/vendor/cropper/cropper.min.css" />
+<script src="/static/vendor/cropper/cropper.min.js" defer></script>
+<script src="/static/js/person-photo.js" defer></script>

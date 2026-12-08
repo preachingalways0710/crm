@@ -8,7 +8,13 @@
   <div class="col-12 col-lg-3">
     <div class="card sticky-card">
       <div class="card-body text-center">
-        <% if (person.photoUrl) { %>
+        <% if (tab === 'profile') { %>
+          <button type="button" class="avatar avatar-xl mb-3 person-photo-preview person-photo-trigger"
+            data-person-photo-preview data-photo-trigger aria-label="Change profile photo" title="Change profile photo">
+            <span><%= person.name?.charAt(0)?.toUpperCase() || '?' %></span>
+            <img src="<%= person.photoUrl || '' %>" alt="" <%= person.photoUrl ? '' : 'hidden' %> />
+          </button>
+        <% } else if (person.photoUrl) { %>
           <span class="avatar avatar-xl mb-3" style="background-image: url('<%= person.photoUrl %>'); background-size: cover; background-position: center;"></span>
         <% } else { %>
           <span class="avatar avatar-xl mb-3"><%= person.name?.charAt(0)?.toUpperCase() || '?' %></span>
@@ -220,16 +226,11 @@
               <div class="card-body row g-2">
                 <div class="col-12"><label class="form-label">Email</label><input class="form-control" name="email" value="<%= person.email || '' %>" /></div>
                 <div class="col-12"><label class="form-label">Phone</label><input class="form-control" name="phone" value="<%= person.phone || '' %>" /></div>
-                <div class="col-12"><label class="form-label">Photo URL</label><input class="form-control" id="photoUrlInputProfile" name="photoUrl" placeholder="https://..." value="<%= person.photoUrl || '' %>" /></div>
-                <div class="col-12"><label class="form-label">Upload Photo</label><input class="form-control" id="photoFileInputProfile" type="file" accept="image/*" name="photoFile" /></div>
-                <div class="col-12">
-                  <label class="form-label">Preview</label>
-                  <% if (person.photoUrl) { %>
-                    <span class="avatar avatar-xl" id="photoPreviewProfile" style="background-image:url('<%= person.photoUrl %>'); background-size:cover; background-position:center;"></span>
-                  <% } else { %>
-                    <span class="avatar avatar-xl" id="photoPreviewProfile"><%= person.name?.charAt(0)?.toUpperCase() || '?' %></span>
-                  <% } %>
-                </div>
+                <%- include('person-photo-editor', {
+                  photoSource: person.photoUrl,
+                  photoFallback: person.name?.charAt(0)?.toUpperCase() || '?',
+                  photoSaveUrl: '/people/' + person.id
+                }) %>
                 <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="address" value="<%= person.address || '' %>" /></div>
                 <div class="col-4"><label class="form-label">City</label><input class="form-control" name="city" value="<%= person.city || '' %>" /></div>
                 <div class="col-4"><label class="form-label">State</label><input class="form-control" name="state" value="<%= person.state || '' %>" /></div>
@@ -435,7 +436,7 @@
     if (!birthdayInput || !ageLive) return;
 
     function calcAgeFromDMY(value) {
-      const match = (value || '').trim().match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
+      const match = (value || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (!match) return '-';
       const day = Number(match[1]);
       const month = Number(match[2]);
@@ -465,41 +466,6 @@
 
     birthdayInput.addEventListener('input', refreshAge);
     refreshAge();
-  })();
-
-  (function () {
-    const urlInput = document.getElementById('photoUrlInputProfile');
-    const fileInput = document.getElementById('photoFileInputProfile');
-    const preview = document.getElementById('photoPreviewProfile');
-    if (!preview) return;
-
-    const setPreview = (src) => {
-      if (!src) return;
-      preview.style.backgroundImage = `url('${src}')`;
-      preview.style.backgroundSize = 'cover';
-      preview.style.backgroundPosition = 'center';
-      preview.textContent = '';
-    };
-
-    if (urlInput) {
-      urlInput.addEventListener('input', () => {
-        if (fileInput && fileInput.files && fileInput.files.length) return;
-        setPreview(urlInput.value.trim());
-      });
-    }
-
-    if (fileInput) {
-      fileInput.addEventListener('change', () => {
-        const [file] = fileInput.files || [];
-        if (!file) {
-          setPreview(urlInput ? urlInput.value.trim() : '');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => setPreview(String(reader.result || ''));
-        reader.readAsDataURL(file);
-      });
-    }
   })();
 </script>
 

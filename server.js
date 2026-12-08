@@ -2455,6 +2455,10 @@ app.use('/static', (req, res, next) => {
   next();
 }, express.static(path.join(__dirname, 'public')));
 
+app.use('/static/vendor/cropper', express.static(path.dirname(require.resolve('cropperjs/dist/cropper.min.js')), {
+  index: false
+}));
+
 app.use(createAttendanceRouter({
   photoDirectory: PEOPLE_UPLOADS_DIR, requireAdmin, normalizePersonTags, normalizeMembershipType
 }));
@@ -3995,12 +3999,23 @@ app.post('/people', upload.single('photoFile'), async (req, res, next) => {
 app.post('/people/:id', upload.single('photoFile'), async (req, res, next) => {
   try {
     const returnTo = req.body.returnTo || `/people/${req.params.id}`;
+    const photoRequest = req.accepts(['html', 'json']) === 'json';
     const uploadedPhotoUrl = await savePersonPhotoFile(req.file);
+    if (photoRequest && !uploadedPhotoUrl) {
+      return res.status(400).json({ error: 'Choose a supported photo and try again.' });
+    }
 
+    let personFound = false;
     await updateData((data) => {
       const person = data.people.find((entry) => entry.id === req.params.id);
 
       if (person) {
+        personFound = true;
+        if (photoRequest) {
+          person.photoUrl = uploadedPhotoUrl;
+          person.updatedAt = new Date().toISOString();
+          return;
+        }
         const hasField = (field) => Object.prototype.hasOwnProperty.call(req.body, field);
         const write = (field, mapper = (value) => value) => {
           if (hasField(field)) {
@@ -4041,6 +4056,10 @@ app.post('/people/:id', upload.single('photoFile'), async (req, res, next) => {
       return data;
     });
 
+    if (photoRequest) {
+      if (!personFound) return res.status(404).json({ error: 'This profile no longer exists.' });
+      return res.json({ photoUrl: uploadedPhotoUrl });
+    }
     res.redirect(returnTo);
   } catch (err) {
     next(err);
