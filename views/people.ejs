@@ -3,9 +3,9 @@
 <div class="row g-3">
   <div class="col-12 col-lg-9">
     <div class="card">
-      <div class="card-header">
+      <div class="card-header flex-wrap gap-2">
         <h3 class="card-title">People Directory</h3>
-        <div class="card-actions d-flex gap-2">
+        <div class="card-actions d-flex flex-wrap gap-2">
           <span class="badge bg-secondary-lt">
             <%= totalFilteredPeople ? `Showing ${pageRangeStart}-${pageRangeEnd} of ${totalFilteredPeople} people` : '0 people' %>
           </span>
@@ -60,7 +60,7 @@
               <% }) %>
             </select>
           </div>
-          <div class="col-12 col-md-1 d-flex align-items-end gap-2">
+          <div class="col-12 col-md-auto d-flex align-items-end gap-2">
             <button type="submit" class="btn btn-outline-primary w-100">Search</button>
             <a class="btn btn-outline-secondary" href="/people">Clear</a>
           </div>
@@ -92,86 +92,79 @@
         </div>
       </div>
 
-      <div class="table-responsive">
-        <table class="table table-vcenter">
-          <thead>
-            <tr>
-              <th class="w-1">
-                <label class="form-check m-0">
-                  <input class="form-check-input" type="checkbox" id="peopleSelectAll" />
-                </label>
-              </th>
-              <th>Name</th>
-              <th>Contact</th>
-              <th>Birthday</th>
-              <th>Type</th>
-              <th>Tags</th>
-              <th>Open Follow-ups</th>
-              <th class="w-1"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% if (!people.length) { %>
-              <tr><td colspan="8" class="text-secondary">No people match the current filters.</td></tr>
-            <% } %>
-
-            <% people.forEach((person) => { %>
-              <tr>
-                <td>
-                  <label class="form-check m-0">
-                    <input
-                      class="form-check-input people-row-select"
-                      type="checkbox"
-                      value="<%= person.id %>"
-                      data-person-name="<%= person.name %>"
-                      data-person-membership="<%= person.membershipType || '' %>"
-                      data-person-photo-url="<%= person.photoUrl || '' %>"
-                    />
-                  </label>
-                </td>
-                <td>
-                  <% if (person.photoUrl) { %>
-                    <div class="mb-1"><span class="avatar avatar-md" style="background-image: url('<%= person.photoUrl %>'); background-size: cover; background-position: center;"></span></div>
-                  <% } else { %>
-                    <div class="mb-1"><span class="avatar avatar-md"><%= person.name?.charAt(0)?.toUpperCase() || '?' %></span></div>
-                  <% } %>
-                  <div class="fw-semibold"><%= person.name %></div>
-                  <div class="text-secondary">Profile <%= person.profilePercent %>% complete</div>
-                  <% if (person.archivedAt) { %>
-                    <span class="badge bg-yellow-lt mt-1">Archived</span>
-                  <% } %>
-                </td>
-                <td>
-                  <div><%= person.phone || '-' %></div>
-                  <div class="text-secondary"><%= person.email || '-' %></div>
-                </td>
-                <td><%= person.birthday ? formatDateDMY(person.birthday) : '-' %></td>
-                <td>
-                  <span class="badge bg-azure-lt"><%= person.membershipType || 'Convidado' %></span>
-                </td>
-                <td>
-                  <% if ((person.tags || []).length) { %>
-                    <div class="d-flex flex-wrap gap-1">
-                      <% person.tags.forEach((tag) => { %>
-                        <span class="badge bg-secondary-lt"><%= tag %></span>
-                      <% }) %>
-                    </div>
-                  <% } else { %>
-                    <span class="text-secondary">-</span>
-                  <% } %>
-                </td>
-                <td><span class="badge <%= person.openFollowUps ? 'bg-red-lt' : 'bg-green-lt' %>"><%= person.openFollowUps %></span></td>
-                <td>
-                  <a class="btn btn-primary btn-sm" href="/people/<%= person.id %>">Open</a>
-                </td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
+      <div class="people-directory-heading<%= people.length ? '' : ' d-none' %>">
+        <label class="people-directory-select">
+          <input class="form-check-input" type="checkbox" id="peopleSelectAll" aria-label="Select everyone on this page" />
+          <span class="people-show-mobile">Select this page</span>
+        </label>
+        <div class="people-directory-details" aria-hidden="true">
+          <span>Name</span>
+          <span>Contact</span>
+          <span>Birthday</span>
+          <span>Type</span>
+          <span>Tags</span>
+          <span>Open follow-ups</span>
+        </div>
       </div>
-      <div class="card-footer d-flex align-items-center">
+      <% if (!people.length) { %>
+        <p class="px-3 py-3 mb-0 text-secondary">No people match the current filters.</p>
+      <% } else { %>
+        <ul class="people-directory-list" role="list">
+          <% people.forEach((person) => { %>
+            <li class="people-directory-row">
+              <label class="people-directory-select">
+                <input
+                  class="form-check-input people-row-select"
+                  type="checkbox"
+                  aria-label="Select <%= person.name %>"
+                  value="<%= person.id %>"
+                  data-person-name="<%= person.name %>"
+                  data-person-membership="<%= person.membershipType || '' %>"
+                  data-person-photo-url="<%= person.photoUrl || '' %>"
+                />
+              </label>
+              <a class="people-directory-details people-profile-link" href="/people/<%= person.id %>"
+                aria-labelledby="person-name-<%= person.id %>">
+                <span class="people-directory-identity">
+                  <% if (person.photoUrl) { %>
+                    <span class="avatar avatar-md" aria-hidden="true" style="background-image: url('<%= person.photoUrl %>'); background-size: cover; background-position: center;"></span>
+                  <% } else { %>
+                    <span class="avatar avatar-md" aria-hidden="true"><%= person.name?.charAt(0)?.toUpperCase() || '?' %></span>
+                  <% } %>
+                  <span>
+                    <span class="people-directory-name" id="person-name-<%= person.id %>"><%= person.name %></span>
+                    <span class="people-directory-meta text-secondary">Profile <%= person.profilePercent %>% complete</span>
+                    <% if (person.archivedAt) { %>
+                      <span class="badge bg-yellow-lt mt-1">Archived</span>
+                    <% } %>
+                  </span>
+                </span>
+                <span class="people-directory-contact<%= person.phone || person.email ? '' : ' people-empty-detail' %>">
+                  <% if (person.phone) { %><span><%= person.phone %></span><% } %>
+                  <% if (person.email) { %><span class="text-secondary"><%= person.email %></span><% } %>
+                  <% if (!person.phone && !person.email) { %><span class="text-secondary">–</span><% } %>
+                </span>
+                <span class="<%= person.birthday ? '' : 'people-empty-detail' %>">
+                  <span class="people-show-mobile text-secondary">Birthday </span><%= person.birthday ? formatDateDMY(person.birthday) : '–' %>
+                </span>
+                <span><span class="badge bg-azure-lt"><%= person.membershipType || 'Convidado' %></span></span>
+                <span class="people-directory-tags<%= (person.tags || []).length ? '' : ' people-empty-detail' %>">
+                  <% (person.tags || []).forEach((tag) => { %>
+                    <span class="badge bg-secondary-lt"><%= tag %></span>
+                  <% }) %>
+                  <% if (!(person.tags || []).length) { %><span class="text-secondary">–</span><% } %>
+                </span>
+                <span>
+                  <span class="people-show-mobile text-secondary">Open follow-ups </span><span class="badge <%= person.openFollowUps ? 'bg-red-lt' : 'bg-green-lt' %>"><%= person.openFollowUps %></span>
+                </span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2">
         <p class="m-0 text-secondary">Page <%= currentPage %> of <%= totalPages %> · <%= pageSize %> per page</p>
-        <ul class="pagination m-0 ms-auto">
+        <ul class="pagination flex-wrap m-0 ms-sm-auto">
           <li class="page-item <%= previousPageUrl ? '' : 'disabled' %>">
             <a class="page-link" href="<%= previousPageUrl || '#' %>" aria-disabled="<%= previousPageUrl ? 'false' : 'true' %>">Previous</a>
           </li>

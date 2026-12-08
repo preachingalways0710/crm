@@ -655,3 +655,143 @@ body {
     flex-wrap: wrap;
   }
 }
+
+.people-directory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.people-directory-heading,
+.people-directory-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--tblr-border-color, #dce1e7);
+}
+
+.people-directory-heading {
+  background: var(--tblr-bg-surface-secondary, #f6f8fb);
+  color: var(--tblr-secondary, #626976);
+  font-weight: 600;
+}
+
+.people-directory-select {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.people-directory-select input {
+  margin: 0;
+}
+
+.people-directory-details {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.6fr) minmax(7.5rem, 1.15fr) minmax(4rem, .55fr) minmax(5.75rem, .8fr) minmax(4rem, .75fr) minmax(5rem, .65fr);
+  gap: .65rem;
+  align-items: center;
+  padding: .65rem .85rem .65rem 0;
+  overflow-wrap: anywhere;
+}
+
+.people-profile-link,
+.people-profile-link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.people-profile-link:hover,
+.people-profile-link:focus-visible {
+  background: var(--tblr-primary-lt, #eaf2fc);
+}
+
+.people-profile-link:focus-visible {
+  outline: 2px solid var(--tblr-primary, #066fd1);
+  outline-offset: -2px;
+}
+
+.people-directory-identity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.people-directory-identity .avatar {
+  flex: none;
+}
+
+.people-directory-name,
+.people-directory-meta,
+.people-directory-contact > span {
+  display: block;
+}
+
+.people-directory-name {
+  color: var(--tblr-link-color, #066fd1);
+  font-weight: 700;
+}
+
+.people-profile-link:hover .people-directory-name,
+.people-profile-link:focus-visible .people-directory-name {
+  text-decoration: underline;
+}
+
+.people-directory-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.people-directory-details .badge {
+  white-space: normal;
+  text-align: start;
+}
+
+.people-show-mobile {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .people-show-mobile {
+    display: inline;
+  }
+
+  .people-directory-heading {
+    display: block;
+  }
+
+  .people-directory-heading .people-directory-select {
+    display: flex;
+    gap: .5rem;
+    padding: 0 .75rem;
+  }
+
+  .people-directory-heading .people-directory-details,
+  .people-empty-detail {
+    display: none;
+  }
+
+  .people-directory-row .people-directory-select {
+    align-self: start;
+    margin-top: .65rem;
+  }
+
+  .people-directory-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem .8rem;
+    padding: .65rem .85rem .75rem 0;
+  }
+
+  .people-directory-identity,
+  .people-directory-contact {
+    width: 100%;
+  }
+
+  .people-directory-contact {
+    order: 1;
+  }
+}
